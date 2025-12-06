@@ -1,32 +1,31 @@
-"""Модель UserCurrency."""
-
+"""Модель подписки пользователя на валюту."""
 
 class UserCurrency:
-    """Подписка пользователя на валюту (связь многие-ко-многим)."""
+    """
+    Связь пользователь—валюта.
+
+    Атрибуты:
+        id: уникальный идентификатор связи.
+        user_id: идентификатор пользователя.
+        currency_id: идентификатор валюты (например, R01235 для USD).
+    """
 
     def __init__(self, id: str, user_id: str, currency_id: str) -> None:
-        """Инициализация подписки.
-
-        Args:
-            id: Уникальный идентификатор подписки.
-            user_id: ID пользователя.
-            currency_id: ID валюты.
-        """
         self.id = id
         self.user_id = user_id
         self.currency_id = currency_id
 
     @property
     def id(self) -> str:
-        """Уникальный идентификатор подписки."""
+        """ID связи."""
         return self.__id
 
     @id.setter
-    def id(self, id: str) -> None:
-        if isinstance(id, str) and id.strip():
-            self.__id = id.strip()
+    def id(self, val: str) -> None:
+        if isinstance(val, str) and val.strip():
+            self.__id = val.strip()
         else:
-            raise ValueError("Ошибка при задании ID подписки")
+            raise ValueError("Ошибка при задании ID связи")
 
     @property
     def user_id(self) -> str:
@@ -34,20 +33,20 @@ class UserCurrency:
         return self.__user_id
 
     @user_id.setter
-    def user_id(self, user_id: str) -> None:
-        if isinstance(user_id, str) and user_id.strip():
-            self.__user_id = user_id.strip()
+    def user_id(self, val: str) -> None:
+        if isinstance(val, str) and val.strip():
+            self.__user_id = val.strip()
         else:
             raise ValueError("Ошибка при задании user_id")
 
     @property
     def currency_id(self) -> str:
-        """ID валюты."""
+        """ID валюты (VAL_NM_RQ из ЦБ)."""
         return self.__currency_id
 
     @currency_id.setter
-    def currency_id(self, currency_id: str) -> None:
-        if isinstance(currency_id, str) and currency_id.strip():
-            self.__currency_id = currency_id.strip()
+    def currency_id(self, val: str) -> None:
+        if isinstance(val, str) and val.strip():
+            self.__currency_id = val.strip()
         else:
             raise ValueError("Ошибка при задании currency_id")

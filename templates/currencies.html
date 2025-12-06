@@ -2,82 +2,71 @@
 <html lang="ru">
   <head>
     <meta charset="utf-8">
-    <title>Валюты</title>
+    <title>Текущие курсы валют</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
-    <style>
-      .chart-container { position: relative; height: 300px; width: 100%; }
-    </style>
   </head>
   <body class="container mt-4">
-    <div class="d-flex justify-content-between align-items-center">
-      <h1>Текущие курсы валют</h1>
-      <a href="/currencies?refresh=1" class="btn btn-primary">Обновить</a>
-    </div>
+    <h1>Текущие курсы валют</h1>
 
-    {% if refreshed %}
-      <div class="alert alert-success mt-3 mb-0">Курсы обновлены.</div>
-    {% endif %}
-
-    <table class="table table-striped mt-3">
+    <table class="table table-striped">
       <thead>
         <tr>
-          <th>Код</th>
-          <th>Название</th>
-          <th>Курс</th>
-          <th>Номинал</th>
+          <th>ID</th>
+          <th>NumCode</th>
+          <th>CharCode</th>
+          <th>Name</th>
+          <th>Value</th>
+          <th>Nominal</th>
+          <th>Обновить курс</th>
+          <th>Действия</th>
         </tr>
       </thead>
       <tbody>
-        {% for currency in currencies %}
-          <tr>
-            <td>{{ currency.char_code }}</td>
-            <td>{{ currency.name }}</td>
-            <td>{{ currency.value }}</td>
-            <td>{{ currency.nominal }}</td>
-          </tr>
+        {% for c in currencies %}
+        <tr>
+          <td>{{ c.id }}</td>
+          <td>{{ c.num_code }}</td>
+          <td>{{ c.char_code }}</td>
+          <td>{{ c.name }}</td>
+          <td>{{ c.value }}</td>
+          <td>{{ c.nominal }}</td>
+          <td>
+            <form method="get" action="/currency/update" class="d-flex">
+              <input type="hidden" name="{{ c.char_code }}" value="{{ c.value }}">
+              <input type="number" step="0.01" name="{{ c.char_code }}" class="form-control form-control-sm me-2" placeholder="Новый курс">
+              <button type="submit" class="btn btn-warning btn-sm">Обновить</button>
+            </form>
+          </td>
+          <td>
+            <a href="/currency/delete?id={{ c.id }}" class="btn btn-danger btn-sm">Удалить</a>
+          </td>
+        </tr>
         {% endfor %}
       </tbody>
     </table>
 
-    <h2 class="mt-4">Графики динамики курсов</h2>
-    <div class="row">
-      {% for currency in currencies %}
-        <div class="col-12 col-md-6 mb-4">
-          <div class="card">
-            <div class="card-body">
-              <h5 class="card-title">{{ currency.char_code }} — {{ currency.name }}</h5>
-              <div class="chart-container">
-                <canvas id="chart_{{ currency.char_code }}"></canvas>
-              </div>
-            </div>
-          </div>
-        </div>
-      {% endfor %}
-    </div>
+    <h2 class="mt-5">Добавить новую валюту</h2>
+    <form method="get" action="/currency/add" class="row g-3 mt-2">
+      <div class="col-md-2">
+        <input type="text" name="num_code" class="form-control" placeholder="NumCode" required>
+      </div>
+      <div class="col-md-2">
+        <input type="text" name="char_code" class="form-control" placeholder="CharCode" required>
+      </div>
+      <div class="col-md-3">
+        <input type="text" name="name" class="form-control" placeholder="Название" required>
+      </div>
+      <div class="col-md-2">
+        <input type="number" step="0.01" name="value" class="form-control" placeholder="Курс" required>
+      </div>
+      <div class="col-md-1">
+        <input type="number" name="nominal" class="form-control" placeholder="Номинал" required>
+      </div>
+      <div class="col-md-2">
+        <button type="submit" class="btn btn-success w-100">Добавить</button>
+      </div>
+    </form>
 
-    <script>
-      {% for currency in currencies %}
-        const ctx{{ currency.char_code }} = document.getElementById("chart_{{ currency.char_code }}");
-        const chart{{ currency.char_code }} = new Chart(ctx{{ currency.char_code }}, {
-          type: 'line',
-          data: { labels: [], datasets: [{ label: '{{ currency.char_code }}', data: [], borderColor: '#198754', backgroundColor: 'rgba(25,135,84,0.1)', tension: 0.3, pointRadius: 3, pointHoverRadius: 5 }] },
-          options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: false } } }
-        });
-
-        fetch(`/history?code={{ currency.char_code }}`)
-          .then(resp => resp.json())
-          .then(points => {
-            points.forEach(p => {
-              chart{{ currency.char_code }}.data.labels.push(p.date);
-              chart{{ currency.char_code }}.data.datasets[0].data.push(p.value);
-              chart{{ currency.char_code }}.update();
-            });
-          })
-          .catch(() => {});
-      {% endfor %}
-    </script>
-
-    <a href="/" class="btn btn-secondary mt-3">Назад</a>
+    <a href="/" class="btn btn-secondary mt-4">Назад</a>
   </body>
 </html>
